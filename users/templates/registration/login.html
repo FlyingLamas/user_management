@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>Login</h2>
+    
+    <form method = "post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <input type = "submit" value = "Login"/>
+        {% comment %} This following line is added for redirection purposes. {% endcomment %}
+        {% comment %} Another way is to add LOGIN_REDIRECT_URL = "dashboard" in settings.py file {% endcomment %}
+        {% comment %} But the following method or line gives more granular control. {% endcomment %}
+        <input type = "hidden" name = "next" value = "{% url "dashboard" %}"/>
+    </form>
+
+    <p>
+        <a href = "{% url "password_reset" %}">Forgot your password?</a>
+        <a href = "{% url "dashboard" %}">Back to Dashboard</a>
+    </p>
+
+{% endblock %}
+
+
+{% comment %} 
+    
+    4. Why login form didn’t have explicit action
+
+    In that case, the form was already rendered at /accounts/login/.
+    Submitting to the same URL works because Django’s LoginView is tied to that path.
+    That’s why we didn’t need action. But for logout, we usually want to explicitly say where it should go, otherwise the request may just loop on the same page. 
+
+{% endcomment %}

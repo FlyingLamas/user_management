@@ -1,0 +1,64 @@
+{% comment %}
+    To indicate that the logout template is supposed to be included by other templates, you can prefix the filename with an
+    underscore and name it _logout.html. 
+{% endcomment %}
+
+<form method = "post" action = "{% url "logout" %}">    
+    {% csrf_token %}
+    {{ form.as_p }}
+    <input type = "submit" value = "Logout"/>
+    <input type = "hidden" name = "next" value = "{% url "dashboard" %}"/>
+</form>
+
+{% comment %} 
+    Since the template is supposed to be included by other templates and isn’t to be rendered independently, you don’t need to
+    extend any other templates. Instead, you just add the code for the form.
+    
+    In line 1, you’re also adding the action attribute to tell the browser where the request should be sent to. It’s important to add the
+    "logout" page here. Otherwise, the form would send the POST request to the same URL you’re on right now and not log you out.
+{% endcomment %}
+
+
+
+{% comment %} 
+    
+    4. Why login form didn’t have explicit action
+
+    In that case, the form was already rendered at /accounts/login/.
+    Submitting to the same URL works because Django’s LoginView is tied to that path.
+    That’s why we didn’t need action. But for logout, we usually want to explicitly say where it should go, otherwise the request may just loop on the same page. 
+
+{% endcomment %}
+
+
+
+{% comment %} 
+
+    The action attribute tells the browser where to send the form data (the request) when the user submits it.
+    If you don’t specify action, the form submits to the current page’s URL by default.
+
+    In logout’s case:
+    We must specify action="{% url 'logout' %}" because we want the POST request to go to Django’s built-in logout view, not just the current page.
+
+{% endcomment %}
+
+
+
+{% comment %} 
+
+    The line <input type="hidden" name="next" value="{% url 'dashboard' %}"/>
+
+    is used to control the redirection after a form action such as login or logout. This creates a hidden input field in the form with the name next and assigns 
+    it the value of the dashboard URL. Because it’s hidden, the user doesn’t see it, but when the form is submitted, the value is sent along with the POST request.
+
+    In Django, the authentication views like LoginView and LogoutView recognize this next parameter and use it to decide where to redirect the user once the action 
+    is completed. For example, after logging in or logging out, Django will redirect the user to the URL specified in this field. If the next parameter isn’t 
+    provided, Django will fall back to defaults such as the LOGIN_REDIRECT_URL setting, or in the absence of that, /accounts/profile/.
+
+    The advantage of using the hidden next field is that it provides granular control over redirection behavior on a per-form basis. Instead of relying only on
+    global settings, we can tailor where users go after specific actions. This is particularly useful in real-world applications where different entry points 
+    may require different post-login destinations.
+
+{% endcomment %}
+
+
